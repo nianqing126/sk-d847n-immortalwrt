@@ -36,7 +36,24 @@
 
 	chosen {
 		stdout-path = "serial0:115200n8";
-		bootargs = "console=ttyAMA0,115200n8 pci=nomsi";
+		bootargs = "console=ttyAMA0,115200n8";
+	};
+
+	reserved-memory {
+		/*
+		 * 32 MiB Wi-Fi WOE hardware offload buffer @ 0x93000000.
+		 * Required by next-branch zfp-woe-mtk 0-CPU offload for MT7916.
+		 * se_ddr_reserved @ 0x91000000 stays inherited from dtsi.
+		 */
+		woe_ddr_reserved: buffer@93000000 {
+			reg = <0x0 0x93000000 0x0 0x02000000>;
+			no-map;
+		};
+
+		secmon_reserved: buffer@9ff70000 {
+			reg = <0x0 0x9ff70000 0x0 0x00090000>;
+			no-map;
+		};
 	};
 
 	keys {
@@ -133,73 +150,9 @@
 		};
 	};
 
-	soc {
-		pcie0: pcie@15200000 {
-			compatible = "zte,zx279133-pcie";
-			device_type = "pci";
-			#address-cells = <3>;
-			#size-cells = <2>;
-			#interrupt-cells = <1>;
-			linux,pci-domain = <0>;
-			bus-range = <0x00 0xff>;
-			num-lanes = <1>;
-			max-link-speed = <2>;
-			pinctrl-names = "default";
-			pinctrl-0 = <&pcie0_pins>;
-			reg = <0x0 0x15200000 0x0 0x2000>,
-			      <0x0 0x15204000 0x0 0x1000>,
-			      <0x0 0x1f000000 0x0 0x400000>,
-			      <0x0 0x2f800000 0x0 0x800000>,
-			      <0x0 0x10e10000 0x0 0x10000>,
-			      <0x0 0x10e00000 0x0 0x10000>;
-			reg-names = "csr", "phy", "dbi", "config", "top", "sys";
-			ranges = <0x01000000 0x0 0x2f000000 0x0 0x2f000000 0x0 0x00100000>,
-				 <0x02000000 0x0 0x20000000 0x0 0x20000000 0x0 0x0f000000>;
-			dma-ranges = <0x42000000 0x0 0x80000000 0x0 0x80000000 0x0 0x40000000>;
-			dma-coherent;
-			interrupt-map-mask = <0 0 0 7>;
-			interrupt-map = <0 0 0 1 &gic 0 0 GIC_SPI 0x71 IRQ_TYPE_LEVEL_HIGH>,
-					<0 0 0 2 &gic 0 0 GIC_SPI 0x70 IRQ_TYPE_LEVEL_HIGH>,
-					<0 0 0 3 &gic 0 0 GIC_SPI 0x6f IRQ_TYPE_LEVEL_HIGH>,
-					<0 0 0 4 &gic 0 0 GIC_SPI 0x6e IRQ_TYPE_LEVEL_HIGH>;
-			interrupts = <GIC_SPI 0x43 IRQ_TYPE_LEVEL_HIGH>;
-			interrupt-names = "msi";
-			status = "okay";
-		};
-
-		pcie1: pcie@15202000 {
-			compatible = "zte,zx279133-pcie";
-			device_type = "pci";
-			#address-cells = <3>;
-			#size-cells = <2>;
-			#interrupt-cells = <1>;
-			linux,pci-domain = <1>;
-			bus-range = <0x00 0xff>;
-			num-lanes = <1>;
-			max-link-speed = <2>;
-			pinctrl-names = "default";
-			pinctrl-0 = <&pcie1_pins>;
-			reg = <0x0 0x15202000 0x0 0x2000>,
-			      <0x0 0x15204000 0x0 0x1000>,
-			      <0x0 0x1f400000 0x0 0x400000>,
-			      <0x0 0x3f800000 0x0 0x800000>,
-			      <0x0 0x10e10000 0x0 0x10000>,
-			      <0x0 0x10e00000 0x0 0x10000>;
-			reg-names = "csr", "phy", "dbi", "config", "top", "sys";
-			ranges = <0x01000000 0x0 0x3f000000 0x0 0x3f000000 0x0 0x00100000>,
-				 <0x02000000 0x0 0x30000000 0x0 0x30000000 0x0 0x0f000000>;
-			dma-ranges = <0x42000000 0x0 0x80000000 0x0 0x80000000 0x0 0x40000000>;
-			dma-coherent;
-			interrupt-map-mask = <0 0 0 7>;
-			interrupt-map = <0 0 0 1 &gic 0 0 GIC_SPI 0xa4 IRQ_TYPE_LEVEL_HIGH>,
-					<0 0 0 2 &gic 0 0 GIC_SPI 0xa3 IRQ_TYPE_LEVEL_HIGH>,
-					<0 0 0 3 &gic 0 0 GIC_SPI 0xa2 IRQ_TYPE_LEVEL_HIGH>,
-					<0 0 0 4 &gic 0 0 GIC_SPI 0xa1 IRQ_TYPE_LEVEL_HIGH>;
-			interrupts = <GIC_SPI 0x76 IRQ_TYPE_LEVEL_HIGH>;
-			interrupt-names = "msi";
-			status = "okay";
-		};
-	};
+	/* PCIe controllers + MSI are provided by next dtsi (zx279133.dtsi);
+	 * board pinctrl pins remain in &pinctrl. Enabled via &pcie0/&pcie1/
+	 * &msi0/&msi1/&woe references appended at end of file. */
 };
 
 &usb2 {
@@ -372,4 +325,26 @@
 			};
 		};
 	};
+};
+
+
+&msi0 {
+	status = "okay";
+};
+
+&pcie0 {
+	status = "okay";
+};
+
+&msi1 {
+	status = "okay";
+};
+
+&pcie1 {
+	status = "okay";
+};
+
+&woe {
+	memory-region = <&woe_ddr_reserved>;
+	status = "okay";
 };
