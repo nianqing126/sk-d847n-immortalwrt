@@ -38,6 +38,15 @@ done
 echo "==> Copying SK-D847N overlay files..."
 cp -a "$ROOT_DIR"/zwrt/overlay/. "$WORK_DIR/"
 
+# next already ships PCIe + pinctrl support (242-pci-zx279133-pcie.patch,
+# 110-pinctrl-zx279133.patch). The legacy overlay files below are duplicates
+# and would make the in-tree 242 patch fail ("pcie-zx279133.c already exists").
+# Remove them so next's built-in (more complete, MSI-capable) driver is used.
+echo "==> Removing legacy PCIe overlay files superseded by next..."
+rm -f "$WORK_DIR/target/linux/zte/files/drivers/pci/controller/dwc/pcie-zx279133.c"
+rm -f "$WORK_DIR/target/linux/zte/patches-7.3/246-pinctrl-zx279133-pcie.patch"
+rm -f "$WORK_DIR/target/linux/zte/patches-7.3/247-pci-dwc-zx279133-pcie.patch"
+
 cd "$WORK_DIR"
 
 echo "==> Updating and installing feeds..."
