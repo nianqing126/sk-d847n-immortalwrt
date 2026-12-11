@@ -7,7 +7,7 @@ WORK_DIR="${WORK_DIR:-$ROOT_DIR/build/zwrt}"
 OUT_DIR="${OUT_DIR:-$ROOT_DIR/out}"
 
 ZWRT_REPO="${ZWRT_REPO:-https://github.com/fxfall/ZWRT.git}"
-ZWRT_COMMIT="${ZWRT_COMMIT:-a7cadb833aaa82de3d399e8c871a3a13ad7b1568}"
+ZWRT_COMMIT="${ZWRT_COMMIT:-next}"
 JOBS="${JOBS:-$(nproc)}"
 
 mkdir -p "$(dirname "$WORK_DIR")" "$OUT_DIR"
@@ -24,11 +24,15 @@ git -C "$WORK_DIR" fetch origin --tags
 git -C "$WORK_DIR" checkout -f "$ZWRT_COMMIT"
 git -C "$WORK_DIR" clean -fd -e dl -e .ccache
 
-echo "==> Applying SK-D847N patches..."
+echo "==> Applying SK-D847N patches (tolerant: skip patches that no longer apply on next)..."
 for p in "$ROOT_DIR"/zwrt/patches/*.patch; do
-    [ -f "$p" ] || continue
+    [ -e "$p" ] || continue
     echo "    applying $(basename "$p")"
-    git -C "$WORK_DIR" apply "$p"
+    if git -C "$WORK_DIR" apply "$p"; then
+        echo "    OK: $(basename "$p")"
+    else
+        echo "    SKIPPED (not applicable on next): $(basename "$p")"
+    fi
 done
 
 echo "==> Copying SK-D847N overlay files..."
