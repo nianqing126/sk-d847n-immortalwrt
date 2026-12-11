@@ -17,7 +17,7 @@ define Device/skyworth_sk-d847n
   KERNEL_SIZE := 32768k
   DEVICE_PACKAGES += \
 	wpad-openssl iw wifi-scripts wireless-regdb \
-	kmod-mt7915e kmod-mt7916-firmware \
+	kmod-mt7915e \
 	kmod-nft-tproxy kmod-nft-socket kmod-inet-diag kmod-nf-conntrack-netlink \
 	kmod-tcp-bbr \
 	kmod-fs-ext4 kmod-fs-vfat kmod-fs-exfat kmod-fs-ntfs3 \
