@@ -65,11 +65,29 @@ echo "==> Building ZWRT firmware with $JOBS jobs..."
 make -j"$JOBS" || make -j1 V=s
 
 BIN_DIR="$WORK_DIR/bin/targets/zte/zx279133"
-cp "$BIN_DIR/immortalwrt-zte-zx279133-skyworth_sk-d847n-initramfs.itb" \
+echo "==> Firmware files in $BIN_DIR:"
+ls -lh "$BIN_DIR"/* 2>/dev/null || true
+
+# next v3.0 renamed the distro to "ZWRT 25.12-SNAPSHOT", so image names no
+# longer start with "immortalwrt-". Match by suffix instead of hardcoded name.
+find_img() {
+    # $1 = glob pattern; fail clearly if nothing matched
+    local f
+    f=$(find "$BIN_DIR" -maxdepth 1 -type f -name "$1" | head -n1)
+    if [ -z "$f" ]; then
+        echo "ERROR: no file matching '$1' in $BIN_DIR" >&2
+        echo "Available files:" >&2
+        ls -1 "$BIN_DIR" >&2
+        return 1
+    fi
+    echo "$f"
+}
+
+cp "$(find_img '*-initramfs.itb')" \
    "$OUT_DIR/sk-d847n-zwrt-initramfs.itb"
-cp "$BIN_DIR/immortalwrt-zte-zx279133-skyworth_sk-d847n-squashfs-sysupgrade.bin" \
+cp "$(find_img '*-squashfs-sysupgrade.bin')" \
    "$OUT_DIR/sk-d847n-zwrt-sysupgrade.bin"
-cp "$BIN_DIR/immortalwrt-zte-zx279133-skyworth_sk-d847n.manifest" \
+cp "$(find_img '*.manifest')" \
    "$OUT_DIR/sk-d847n-zwrt.manifest"
 
 (
